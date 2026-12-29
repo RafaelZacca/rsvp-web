@@ -63,8 +63,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       // Every source file counts, including the ones no test imports.
-      include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}'],
+      include: ['src/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'],
+      exclude: ['src/**/*.test.*'],
       reporter: ['text', 'lcov'],
     },
   },
