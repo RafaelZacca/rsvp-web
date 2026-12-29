@@ -14,7 +14,7 @@ it('renders the app and registers the service worker', async () => {
 
   await act(() => import('./main'));
 
-  expect(screen.getByRole('heading', { name: 'RSVP' })).toBeVisible();
+  expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
   expect(registerSW).toHaveBeenCalledWith({ immediate: true });
 });
 

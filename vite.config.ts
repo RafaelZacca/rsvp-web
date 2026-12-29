@@ -27,8 +27,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        theme_color: '#0f766e',
-        background_color: '#f8fafc',
+        theme_color: '#ffffff',
+        background_color: '#f0f6f5',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -43,7 +43,7 @@ export default defineConfig({
       workbox: {
         // The app shell only. config.json (the API URL) and API responses are never cached: there
         // is no runtimeCaching, and *.json is not in this list.
-        globPatterns: ['**/*.{js,css,html}'],
+        globPatterns: ['**/*.{js,css,html,woff2}'],
         navigateFallback: '/index.html',
         // Opening a real file or /healthz in a tab shows the server's answer, not the app. Workbox
         // tests the path plus the query string, and a dot in the query doesn't make it a file.

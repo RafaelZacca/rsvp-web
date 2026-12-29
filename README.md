@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/RafaelZacca/rsvp-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RafaelZacca/rsvp-web/actions/workflows/ci.yml)
 
-Installable web client for [rsvp-backend](https://github.com/RafaelZacca/rsvp-backend), a GraphQL API for creating events, inviting people and answering invitations. This is the project foundation: a placeholder page that shows whether the API is reachable, with the structure, checks, container and PWA setup that the features build on.
+Installable web client for [rsvp-backend](https://github.com/RafaelZacca/rsvp-backend), a GraphQL API for creating events, inviting people and answering invitations. This is the app shell: the navigation, the design tokens and the first shared components, with the structure, checks, container and PWA setup that the features build on. Every screen opens and says that its feature isn't available yet.
 
-Built with React 19, TypeScript, Vite, Tailwind CSS, Vitest with Testing Library, ESLint, vite-plugin-pwa, and nginx in Docker.
+Built with React 19, React Router, TypeScript, Vite, Tailwind CSS, Vitest with Testing Library, ESLint, vite-plugin-pwa, and nginx in Docker.
 
 ## Run with Docker
 
@@ -19,7 +19,7 @@ docker compose up -d --build --wait
 
 Open <http://localhost:5173>. `--wait` returns once the container is healthy. To stop it, run `docker compose down`.
 
-The page works without the API, but then shows "API unreachable". See the next section to start it.
+The app opens without the API, with a notice that it can't reach the server and a "Try again" button. See the next section to start the API.
 
 | Variable   | Default in `.env.example`       | What it is                                                                                                                                                                                     |
 | ---------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,13 +68,57 @@ React's StrictMode runs effects twice in development, so the API check appears t
 | `npm run build`         | Production build in `dist/`                           |
 | `npm run format`        | Formats every file with Prettier                      |
 
+## Screens and layout
+
+| Address          | Screen         |
+| ---------------- | -------------- |
+| `/`              | Home           |
+| `/agenda`        | Agenda         |
+| `/friends`       | Friends        |
+| `/notifications` | Notifications  |
+| `/profile`       | Profile        |
+| `/events/new`    | Create event   |
+| Anything else    | Page not found |
+
+- **Below 1024 px:** a header, and a bottom bar with Home, Friends, Create, Notifications and Profile. Agenda opens from the Home header. Agenda and Create event have a link to Home in place of the logo.
+- **From 1024 px:** a sidebar with Create event and the five other screens. The breakpoint is `64rem`, so a browser set to larger text switches to the phone layout sooner.
+
+The routes are in [`AppRoutes.tsx`](src/app/AppRoutes.tsx), and their addresses, labels and icons in [`destinations.ts`](src/app/layout/destinations.ts). After a change of screen, the focus moves to the new title.
+
+The app decides that a page doesn't exist, not nginx, so an unknown address answers 200. A missing file, such as `/missing.png`, is a 404.
+
+## API notice
+
+The app sends one small query (`{ __typename }`) when it loads, and none when the screen changes. If the API doesn't answer within 5 seconds, or answers with an error, a notice appears above every screen. "Try again" repeats the check, and the notice goes away once the API answers.
+
+The code is in [`features/api-status`](src/features/api-status).
+
+## Design tokens
+
+Colours, text sizes, spacing, corners and shadows are defined once, in the `@theme` block of [`index.css`](src/app/index.css). Names say what a value is for, and Tailwind turns each one into classes:
+
+| Token                  | Example classes              |
+| ---------------------- | ---------------------------- |
+| `--color-surface`      | `bg-surface`, `ring-surface` |
+| `--color-danger`       | `bg-danger`, `border-danger` |
+| `--text-title`         | `text-title`                 |
+| `--radius-card`        | `rounded-card`               |
+| `--shadow-raised`      | `shadow-raised`              |
+| `--breakpoint-desktop` | `desktop:flex`               |
+
+Tailwind's own colours, text sizes, corners, shadows and breakpoints are removed, so a class such as `bg-teal-700` or `text-sm` has no effect. Text sizes are in `rem` and spacing is in `px`: with larger text, the extra room goes to the words.
+
+Two colours are repeated where CSS can't reach. `surface` is also `theme_color` in [`vite.config.ts`](vite.config.ts) and the `theme-color` tag in [`index.html`](index.html), and `canvas` is also `background_color` in `vite.config.ts`. Change them together.
+
+There is only a light theme, also when the system is set to dark.
+
 ## Project structure
 
 Imports go one way: `app` > `pages` > `features` > `shared`.
 
 | Folder in `src/`  | What belongs there                                                  | May import                    |
 | ----------------- | ------------------------------------------------------------------- | ----------------------------- |
-| `app`             | Entry point, root component and global styles                       | Any layer                     |
+| `app`             | Entry point, routes, layout, navigation, global styles and fonts    | Any layer                     |
 | `pages`           | One component per screen, which puts features together              | `pages`, `features`, `shared` |
 | `features/<name>` | One capability: its components, hooks and API calls                 | Its own files and `shared`    |
 | `shared/ui`       | Presentational components used by more than one feature             | `shared`                      |
@@ -88,10 +132,11 @@ A feature never imports another feature: code that two features need moves to `s
 
 The production build can be installed from the browser and opens in its own window.
 
-- **Cached:** the app shell only (HTML, JavaScript, CSS, manifest and icons).
+- **Cached:** the app shell only (HTML, JavaScript, CSS, fonts, manifest and icons).
 - **Never cached:** `/config.json` and API responses.
-- **Offline:** any app route still opens, and the page shows "API unreachable".
+- **Offline:** every screen still opens, also one not visited before, with the API notice.
 - **Updates:** the browser looks for a new build on each load. When it finds one, the new build takes over and the page reloads itself once, a few seconds later.
+- **Name, colours and icons of an installed app:** the browser decides when to refresh these, and may keep the old icon. If it does, install the app again.
 
 A service worker belongs to its origin. After a `WEB_PORT` change, a browser that visited the old port still shows the cached app there, and another project served on that port has the same problem. Clearing the site data for that address fixes it.
 
@@ -112,3 +157,8 @@ On a pull request, it also measures the base branch and fails if line, branch or
 ## License
 
 [MIT](LICENSE)
+
+The app also includes work by others, and serves their licences with it:
+
+- [Figtree](https://github.com/erikdkennedy/figtree), the typeface: [SIL Open Font License 1.1](public/licenses/figtree.txt)
+- [Lucide](https://lucide.dev), the icons: [ISC, and MIT for the ones from Feather](public/licenses/lucide.txt)
