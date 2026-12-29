@@ -112,6 +112,12 @@ const SHAPES = {
       <line x1="12" x2="12.01" y1="16" y2="16" />
     </>
   ),
+  'user-round': (
+    <>
+      <circle cx="12" cy="8" r="5" />
+      <path d="M20 21a8 8 0 0 0-16 0" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof SHAPES;
