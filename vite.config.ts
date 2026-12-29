@@ -45,8 +45,9 @@ export default defineConfig({
         // is no runtimeCaching, and *.json is not in this list.
         globPatterns: ['**/*.{js,css,html}'],
         navigateFallback: '/index.html',
-        // Opening a real file or /healthz in a tab shows the server's answer, not the app.
-        navigateFallbackDenylist: [/^\/healthz$/, /\.[^/]+$/],
+        // Opening a real file or /healthz in a tab shows the server's answer, not the app. Workbox
+        // tests the path plus the query string, and a dot in the query doesn't make it a file.
+        navigateFallbackDenylist: [/^\/healthz(\?|$)/, /^[^?]*\.[^/?]+(\?|$)/],
         cleanupOutdatedCaches: true,
         // The plugin only sets these two itself when it also injects the registration.
         skipWaiting: true,
