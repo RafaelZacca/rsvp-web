@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/RafaelZacca/rsvp-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RafaelZacca/rsvp-web/actions/workflows/ci.yml)
 
-Installable web client for [rsvp-backend](https://github.com/RafaelZacca/rsvp-backend), a GraphQL API for creating events, inviting people and answering invitations. This is the app shell: the navigation, the design tokens and the first shared components, with the structure, checks, container and PWA setup that the features build on. Every screen opens and says that its feature isn't available yet.
+Installable web client for [rsvp-backend](https://github.com/RafaelZacca/rsvp-backend), a GraphQL API for creating events, inviting people and answering invitations. This is the app shell: the navigation, the design tokens and the shared components, with the structure, checks, container and PWA setup that the features build on. Every screen opens and says that its feature isn't available yet.
 
 Built with React 19, React Router, TypeScript, Vite, Tailwind CSS, Vitest with Testing Library, ESLint, vite-plugin-pwa, and nginx in Docker.
 
@@ -87,6 +87,8 @@ The routes are in [`AppRoutes.tsx`](src/app/AppRoutes.tsx), and their addresses,
 
 The app decides that a page doesn't exist, not nginx, so an unknown address answers 200. A missing file, such as `/missing.png`, is a 404.
 
+In development there is one more address, `/gallery`, for the [shared components](#shared-components). The production build treats it as any other unknown address.
+
 ## API notice
 
 The app sends one small query (`{ __typename }`) when it loads, and none when the screen changes. If the API doesn't answer within 5 seconds, or answers with an error, a notice appears above every screen. "Try again" repeats the check, and the notice goes away once the API answers.
@@ -111,6 +113,23 @@ Tailwind's own colours, text sizes, corners, shadows and breakpoints are removed
 Two colours are repeated where CSS can't reach. `surface` is also `theme_color` in [`vite.config.ts`](vite.config.ts) and the `theme-color` tag in [`index.html`](index.html), and `canvas` is also `background_color` in `vite.config.ts`. Change them together.
 
 There is only a light theme, also when the system is set to dark.
+
+## Shared components
+
+These are in [`shared/ui`](src/shared/ui). To see them in every state, run `npm run dev` and open <http://localhost:5174/gallery>.
+
+| Component      | What it is                                                                                      |
+| -------------- | ----------------------------------------------------------------------------------------------- |
+| `Button`       | Primary, secondary or danger, with a loading state. `ButtonLink` is a link with the same look   |
+| `EmptyState`   | A title and a text for a screen or list with nothing to show, with an optional action           |
+| `Card`         | A coloured title and its content. Either the whole card is one link, or it has a row of actions |
+| `StatusBadge`  | An icon and a word: Pending, Accepted, Declined, Maybe or Host                                  |
+| `Tabs`         | One panel at a time, chosen by click or with the arrow keys, Home and End                       |
+| `TextInput`    | A single-line field with its label, and an optional hint and error message                      |
+| `Avatar`       | The initials of a username, or a person icon when there is none                                 |
+| `LoadingState` | A spinner and a text, which screen readers announce half a second later                         |
+
+The gallery exists only in development. The build drops its route and its code, and [`index.css`](src/app/index.css) tells Tailwind to skip `src/pages/gallery`, so its classes don't reach the production styles. [`gallery.css`](src/app/gallery.css) adds them back and loads only with the gallery. Keep code that only the gallery needs in that folder.
 
 ## Project structure
 
