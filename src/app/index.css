@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Tailwind reads every source file, so the build would get the gallery's classes even though it
+   leaves out the page. gallery.css adds them in development. */
+@source not '../pages/gallery';
+
 /* Only the Latin files of Figtree, served by the app itself. Licence: public/licenses/figtree.txt */
 @font-face {
   font-family: 'Figtree Variable';
