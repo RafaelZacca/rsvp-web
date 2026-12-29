@@ -14,6 +14,7 @@ it('goes back without touching the scroll position, which the browser restores',
   act(() => screen.getAllByRole('link', { name: 'Friends' })[0]!.click());
   expect(window.location.pathname).toBe('/friends');
   scrollTo.mockClear();
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus');
 
   act(() => window.history.back());
 
@@ -21,4 +22,5 @@ it('goes back without touching the scroll position, which the browser restores',
     expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toHaveFocus()
   );
   expect(scrollTo).not.toHaveBeenCalled();
+  expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
 });

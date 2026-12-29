@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { checkApi } from './checkApi';
 import { ServerNotice } from './ServerNotice';
@@ -87,12 +88,15 @@ it('leaves the focus alone when it has moved to another control', async () => {
   other.remove();
 });
 
-it('ignores the answer when it was removed in the meantime', async () => {
-  let answer!: (reachable: boolean) => void;
-  vi.mocked(checkApi).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
-  const { unmount } = render(<ServerNotice onReconnected={onReconnected} />);
-  unmount();
-  answer(false);
+it('ignores the first of the two checks that StrictMode makes', async () => {
+  vi.mocked(checkApi).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  render(
+    <StrictMode>
+      <ServerNotice onReconnected={onReconnected} />
+    </StrictMode>
+  );
   await act(async () => {});
-  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  expect(checkApi).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  expect(screen.getByRole('status')).toBeEmptyDOMElement();
 });

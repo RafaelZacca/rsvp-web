@@ -88,7 +88,9 @@ it('skips to the content without changing the address', async () => {
   click(screen.getByRole('link', { name: 'Skip to content' }));
 
   expect(screen.getByRole('main')).toHaveFocus();
-  expect(document.title).toBe('Friends · RSVP');
+  // jsdom follows a link in a later task, so the address would only change then.
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(window.location.hash).toBe('');
 });
 
 it('checks the API once, keeps the notice between screens and goes to the title after it', async () => {
