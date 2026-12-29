@@ -16,7 +16,7 @@ import { Wordmark } from './Wordmark';
 export function Sidebar() {
   const current = useCurrentDestination();
   return (
-    <header className="sticky top-0 hidden h-dvh w-[16rem] shrink-0 flex-col gap-5 overflow-y-auto border-r border-border bg-surface px-4 py-5 desktop:flex">
+    <header className="sticky top-0 hidden h-dvh w-3xs shrink-0 flex-col gap-5 overflow-y-auto border-r border-border bg-surface px-4 py-5 desktop:flex">
       <Wordmark />
       <ButtonLink
         to={CREATE_EVENT.path}

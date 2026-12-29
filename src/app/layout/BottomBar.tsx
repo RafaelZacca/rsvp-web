@@ -11,6 +11,7 @@ import {
   useCurrentDestination,
 } from './destinations';
 
+// Below 11.5rem, such as 320 px with text at 200%, the labels only fit if any of them may break.
 const ITEM =
   'group flex h-full min-h-15 flex-col items-center gap-0.5 rounded-control pt-2 pb-1.5 text-center text-caption hover:text-primary aria-[current]:font-semibold aria-[current]:text-primary max-[11.5rem]:wrap-anywhere';
 
@@ -60,7 +61,7 @@ export function BottomBar() {
           aria-current={current === CREATE_EVENT ? 'page' : undefined}
           className={`${ITEM} min-w-17 text-primary-hover focus-visible:outline-none`}
         >
-          <span className="mt-[-37px] mb-[5px] grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-raised ring-4 ring-surface outline-offset-2 outline-focus transition-colors group-hover:bg-primary-hover group-focus-visible:outline-3">
+          <span className="-mt-9.25 mb-1.25 grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-raised ring-4 ring-surface outline-offset-2 outline-focus transition-colors group-hover:bg-primary-hover group-focus-visible:outline-3">
             <Icon name="plus" className="size-7" />
           </span>
           <Label>Create</Label>
