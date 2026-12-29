@@ -3,6 +3,7 @@ import { NavigationType, Outlet, useLocation, useNavigationType } from 'react-ro
 import { ServerNotice } from '@/features/api-status/ServerNotice';
 import { BottomBar } from './BottomBar';
 import { Header } from './Header';
+import { moveFocus } from './moveFocus';
 import { Sidebar } from './Sidebar';
 
 export function AppLayout() {
@@ -12,7 +13,7 @@ export function AppLayout() {
   const shownPath = useRef(pathname);
 
   // Without scrolling, because on back and forward the browser restores the scroll position.
-  const focusTitle = () => main.current?.querySelector('h1')?.focus({ preventScroll: true });
+  const focusTitle = () => moveFocus(main.current?.querySelector('h1'), { preventScroll: true });
 
   // A new screen starts at the top, with the focus on its title. Not on the first load, where the
   // skip link has to be the first stop.
@@ -30,7 +31,7 @@ export function AppLayout() {
         onClick={(event) => {
           // Handled here, so that the address and the history don't change.
           event.preventDefault();
-          main.current?.focus();
+          moveFocus(main.current);
         }}
         className="fixed top-[max(--spacing(2),env(safe-area-inset-top))] left-[max(--spacing(3),env(safe-area-inset-left))] z-20 inline-flex min-h-12 items-center rounded-control bg-primary px-5 font-semibold text-on-primary not-focus:sr-only"
       >

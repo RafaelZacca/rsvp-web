@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { checkApi } from '@/features/api-status/checkApi';
@@ -66,6 +66,38 @@ it('moves to the top and to the title of the new screen', async () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Friends' })).toHaveFocus();
   expect(scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0);
 });
+
+it.each([
+  { input: 'a key', before: fireEvent.pointerDown, press: fireEvent.keyDown, focusVisible: true },
+  {
+    input: 'a pointer',
+    before: fireEvent.keyDown,
+    press: fireEvent.pointerDown,
+    focusVisible: false,
+  },
+])(
+  'asks for the focus ring to be $focusVisible after $input',
+  async ({ before, press, focusVisible }) => {
+    vi.mocked(checkApi).mockResolvedValueOnce(false);
+    await open('/');
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+
+    for (const control of [
+      link(bar(), 'Friends'),
+      screen.getByRole('link', { name: 'Skip to content' }),
+      screen.getByRole('button', { name: 'Try again' }),
+    ]) {
+      control.focus();
+      focus.mockClear();
+      // Only the last input counts.
+      before(control);
+      press(control);
+      click(control);
+      await act(async () => {});
+      expect(focus).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ focusVisible }));
+    }
+  }
+);
 
 it('marks Home as the current section, not the current page, on Agenda', async () => {
   await open('/');
