@@ -41,7 +41,9 @@ it('shows nothing while it checks and when the API answers', async () => {
 it('shows and announces that the server cannot be reached', async () => {
   await show(false);
   expect(screen.getByRole('status')).toHaveTextContent('Can’t reach the server');
-  expect(screen.getByText('Check your connection, or try again in a moment.')).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Can’t reach the server' })).toHaveTextContent(
+    'Check your connection, or try again in a moment.'
+  );
 });
 
 it('ignores more presses while it tries again, and announces every failure', async () => {

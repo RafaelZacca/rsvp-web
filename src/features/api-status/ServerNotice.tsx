@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/shared/ui/Button';
 import { Icon } from '@/shared/ui/Icon';
 import { checkApi } from './checkApi';
@@ -19,6 +19,7 @@ interface ServerNoticeProps {
 export function ServerNotice({ onReconnected }: ServerNoticeProps) {
   const [status, setStatus] = useState<keyof typeof MESSAGES>('ok');
   const [trying, setTrying] = useState(false);
+  const titleId = useId();
   const retryButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -52,10 +53,15 @@ export function ServerNotice({ onReconnected }: ServerNoticeProps) {
         {trying ? '' : MESSAGES[status]}
       </p>
       {(status === 'unreachable' || status === 'stillUnreachable') && (
-        <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border border-danger bg-danger-soft px-4 py-3.5">
+        <section
+          aria-labelledby={titleId}
+          className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border border-danger bg-danger-soft px-4 py-3.5"
+        >
           <Icon name="wifi-off" className="size-6 text-danger" />
           <div className="min-w-0 flex-[1_1_12rem]">
-            <p className="font-bold">{MESSAGES[status]}</p>
+            <p id={titleId} className="font-bold">
+              {MESSAGES[status]}
+            </p>
             <p className="text-small">Check your connection, or try again in a moment.</p>
           </div>
           <Button
@@ -67,7 +73,7 @@ export function ServerNotice({ onReconnected }: ServerNoticeProps) {
           >
             {trying ? 'Trying again…' : 'Try again'}
           </Button>
-        </div>
+        </section>
       )}
     </>
   );
