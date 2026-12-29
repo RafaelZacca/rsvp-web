@@ -34,7 +34,7 @@ export const CREATE_EVENT: Destination = {
   parent: HOME,
 };
 
-export const DESTINATIONS = [HOME, AGENDA, FRIENDS, NOTIFICATIONS, PROFILE, CREATE_EVENT];
+const DESTINATIONS = [HOME, AGENDA, FRIENDS, NOTIFICATIONS, PROFILE, CREATE_EVENT];
 
 /** The destination on screen, or undefined on "page not found". */
 export function useCurrentDestination() {
