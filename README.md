@@ -118,16 +118,16 @@ There is only a light theme, also when the system is set to dark.
 
 These are in [`shared/ui`](src/shared/ui). To see them in every state, run `npm run dev` and open <http://localhost:5174/gallery>.
 
-| Component      | What it is                                                                                      |
-| -------------- | ----------------------------------------------------------------------------------------------- |
-| `Button`       | Primary, secondary or danger, with a loading state. `ButtonLink` is a link with the same look   |
-| `EmptyState`   | A title and a text for a screen or list with nothing to show, with an optional action           |
-| `Card`         | A coloured title and its content. Either the whole card is one link, or it has a row of actions |
-| `StatusBadge`  | An icon and a word: Pending, Accepted, Declined, Maybe or Host                                  |
-| `Tabs`         | One panel at a time, chosen by click or with the arrow keys, Home and End                       |
-| `TextInput`    | A single-line field with its label, and an optional hint and error message                      |
-| `Avatar`       | The initials of a username, or a person icon when there is none                                 |
-| `LoadingState` | A spinner and a text, which screen readers announce half a second later                         |
+| Component      | What it is                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Button`       | Primary, secondary or danger, with a loading state. `ButtonLink` is a link with the same look               |
+| `EmptyState`   | A title and a text for a screen or list with nothing to show, with an optional action                       |
+| `Card`         | A coloured title and its content. The whole card can be one link. If it isn't, it can have a row of actions |
+| `StatusBadge`  | An icon and a word: Pending, Accepted, Declined, Maybe or Host                                              |
+| `Tabs`         | One panel at a time, chosen by click or with the arrow keys, Home and End                                   |
+| `TextInput`    | A single-line field with its label, and an optional hint and error message                                  |
+| `Avatar`       | The initials of a username, or a person icon when there is none                                             |
+| `LoadingState` | A spinner and a text, which screen readers announce half a second later                                     |
 
 The gallery exists only in development. The build drops its route and its code, and [`index.css`](src/app/index.css) tells Tailwind to skip `src/pages/gallery`, so its classes don't reach the production styles. [`gallery.css`](src/app/gallery.css) adds them back and loads only with the gallery. Keep code that only the gallery needs in that folder.
 
