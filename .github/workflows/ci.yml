@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  # Cancel superseded runs on pull requests; every push to main gets its own run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Lint, typecheck, test, build and coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Validate docker-compose.yml
+        # docker compose config can exit 0 and only print a warning, so any output fails the step too.
+        run: |
+          output=$(docker compose --env-file .env.example config --quiet 2>&1) || { echo "$output"; exit 1; }
+          if [ -n "$output" ]; then
+            echo "$output"
+            echo "::error::docker compose config printed warnings"
+            exit 1
+          fi
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (check only, no warnings allowed)
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests with coverage
+        run: npm run test:coverage -- --coverage.reportsDirectory="$RUNNER_TEMP/coverage-pr"
+
+      - name: Production build
+        run: npm run build
+
+      # The base branch steps run last, so a base/ folder can never affect lint, tests or the build.
+      - name: Check out the base branch
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Look for a project in the base branch
+        id: base
+        if: github.event_name == 'pull_request'
+        # Only a base with none of these has nothing to compare with. A base with some of them is
+        # measured, and a broken one fails there.
+        run: |
+          if [ -e base/package.json ] || [ -e base/package-lock.json ] || [ -e base/src ]; then
+            echo "has_project=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_project=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The base branch has no project yet, so there is no coverage to compare with"
+          fi
+
+      - name: Install base branch dependencies
+        if: steps.base.outputs.has_project == 'true'
+        working-directory: base
+        run: npm ci
+
+      - name: Measure base branch coverage
+        if: steps.base.outputs.has_project == 'true'
+        working-directory: base
+        run: |
+          npm run test:coverage -- --coverage.reportsDirectory="$RUNNER_TEMP/coverage-base" \
+            || { echo "::error::Cannot measure the base branch coverage: its unit tests failed"; exit 1; }
+
+      - name: Coverage check
+        env:
+          BASE_HAS_PROJECT: ${{ steps.base.outputs.has_project }}
+        run: |
+          if [ "$BASE_HAS_PROJECT" = "true" ]; then
+            node .github/scripts/coverage-compare.js "$RUNNER_TEMP/coverage-pr/lcov.info" "$RUNNER_TEMP/coverage-base/lcov.info"
+          else
+            node .github/scripts/coverage-compare.js "$RUNNER_TEMP/coverage-pr/lcov.info"
+          fi
+
+  docker:
+    name: Docker image build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Build the web image (not pushed)
+        run: docker build --tag rsvp-web:ci .
