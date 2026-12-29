@@ -1,0 +1,4 @@
+/* The app's styles again, plus the classes that only the gallery uses. Development only: loaded
+   with the gallery, and left out of the production build. */
+@import './index.css';
+@source '../pages/gallery/**/*.tsx';

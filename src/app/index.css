@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Tailwind reads every source file, so the build would get the gallery's classes even though it
+   leaves out the page. gallery.css adds them in development. */
+@source not '../pages/gallery';
+
 /* Only the Latin files of Figtree, served by the app itself. Licence: public/licenses/figtree.txt */
 @font-face {
   font-family: 'Figtree Variable';
@@ -47,6 +51,17 @@
   --color-danger-soft: #fdeceb;
   --color-on-danger: #ffffff;
   --color-focus: #6b46c9;
+  /* Answers to an invitation, and the host. Declined is an answer, not an error, so not danger. */
+  --color-pending: #1d4f8c;
+  --color-pending-soft: #e5effb;
+  --color-accepted: #1b6234;
+  --color-accepted-soft: #e2f5e7;
+  --color-declined: #9b2c2c;
+  --color-declined-soft: #fbe9e9;
+  --color-maybe: #7a4b00;
+  --color-maybe-soft: #fdf0d3;
+  --color-host: #5533ab;
+  --color-host-soft: #ede7fb;
 
   --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
 
