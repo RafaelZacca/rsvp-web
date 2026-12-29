@@ -20,7 +20,9 @@ describe('checkApi', () => {
     const [url, init] = fetchMock.mock.calls[1] ?? [];
     expect(url).toBe(API_URL);
     expect(init).toMatchObject({ method: 'POST', body: '{"query":"{ __typename }"}' });
-    expect(new Headers(init?.headers).has('authorization')).toBe(false);
+    const headers = new Headers(init?.headers);
+    expect(headers.get('content-type')).toBe('application/json');
+    expect(headers.has('authorization')).toBe(false);
   });
 
   it.each([
@@ -41,6 +43,29 @@ describe('checkApi', () => {
       .mockResolvedValueOnce(Response.json({ apiUrl: API_URL }))
       .mockRejectedValueOnce(new TypeError('Failed to fetch'));
     await expect(checkApi()).resolves.toBe(false);
+  });
+
+  it.each([
+    ['the runtime config', []],
+    ['the API', [Response.json({ apiUrl: API_URL })]],
+  ])('gives up after 5 seconds when %s never answers', async (_name, answers) => {
+    const timeout = new AbortController();
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal);
+    for (const answer of answers) fetchMock.mockResolvedValueOnce(answer);
+    // Like a real request that gets no answer: it only ends when its own signal aborts.
+    fetchMock.mockImplementationOnce(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new Error('Timed out')));
+        })
+    );
+
+    const result = checkApi();
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(answers.length + 1));
+    timeout.abort();
+
+    await expect(result).resolves.toBe(false);
+    expect(timeoutSpy).toHaveBeenCalledWith(5000);
   });
 
   it('is false when the runtime config cannot be read, as when offline', async () => {
