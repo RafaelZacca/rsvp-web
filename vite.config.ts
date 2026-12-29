@@ -43,7 +43,7 @@ export default defineConfig({
       workbox: {
         // The app shell only. config.json (the API URL) and API responses are never cached: there
         // is no runtimeCaching, and *.json is not in this list.
-        globPatterns: ['**/*.{js,css,html}'],
+        globPatterns: ['**/*.{js,css,html,woff2}'],
         navigateFallback: '/index.html',
         // Opening a real file or /healthz in a tab shows the server's answer, not the app. Workbox
         // tests the path plus the query string, and a dot in the query doesn't make it a file.
