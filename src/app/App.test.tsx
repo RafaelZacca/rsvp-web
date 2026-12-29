@@ -22,5 +22,5 @@ it('goes back without touching the scroll position, which the browser restores',
     expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toHaveFocus()
   );
   expect(scrollTo).not.toHaveBeenCalled();
-  expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+  expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true, focusVisible: false });
 });
