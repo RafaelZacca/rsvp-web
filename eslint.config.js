@@ -11,7 +11,7 @@ export default defineConfig([
   globalIgnores(['dist', 'coverage']),
   js.configs.recommended,
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ['**/*.{ts,mts,cts,tsx}'],
     extends: [tseslint.configs.recommendedTypeChecked],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
@@ -22,7 +22,8 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'],
+    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
     plugins: { boundaries },
     settings: {
@@ -31,7 +32,7 @@ export default defineConfig([
         { type: 'app', pattern: 'src/app' },
         { type: 'pages', pattern: 'src/pages' },
         { type: 'feature', pattern: 'src/features/*', capture: ['name'] },
-        { type: 'shared', pattern: 'src/shared' },
+        { type: 'shared', pattern: 'src/shared/*' },
       ],
     },
     rules: {
@@ -62,6 +63,8 @@ export default defineConfig([
       ],
       // Every source file belongs to a layer, so a new folder can't escape the rules above.
       'boundaries/no-unknown-files': 'error',
+      // Nor can a file outside src/ that re-exports another layer.
+      'boundaries/no-unknown-dependencies': 'error',
     },
   },
   prettierRecommended,

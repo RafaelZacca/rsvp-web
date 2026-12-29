@@ -82,7 +82,7 @@ Imports go one way: `app` > `pages` > `features` > `shared`.
 | `shared/lib`      | Plain functions with no UI, such as reading the runtime config      | `shared`                      |
 | `shared/stores`   | Client state used by more than one feature                          | `shared`                      |
 
-A feature never imports another feature: code that two features need moves to `shared`. `npm run lint` enforces these rules for relative paths and for the `@/` alias (`src/`), and rejects a source file outside these folders. Tests sit next to the code they cover.
+A feature never imports another feature: code that two features need moves to `shared`. `npm run lint` enforces these rules for relative paths and for the `@/` alias (`src/`), and rejects a source file outside these folders or an import of a repository file outside `src/`. Tests sit next to the code they cover.
 
 ## PWA
 
