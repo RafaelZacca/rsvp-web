@@ -16,8 +16,10 @@ const ITEM =
   'group flex h-full min-h-15 flex-col items-center gap-0.5 rounded-control pt-2 pb-1.5 text-center text-caption hover:text-primary aria-[current]:font-semibold aria-[current]:text-primary max-[11.5rem]:wrap-anywhere';
 
 function Label({ children }: { children: ReactNode }) {
+  // Padding holds the underline's place on the other items. A transparent border would show up in
+  // forced-colours mode (Windows high contrast) and mark every item as the current one.
   return (
-    <span className="min-w-11 border-b-3 border-transparent pb-1 group-aria-[current]:border-primary">
+    <span className="min-w-11 pb-1.75 group-aria-[current]:border-b-3 group-aria-[current]:border-primary group-aria-[current]:pb-1">
       {children}
     </span>
   );
