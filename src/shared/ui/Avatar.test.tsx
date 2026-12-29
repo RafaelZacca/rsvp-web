@@ -9,6 +9,7 @@ it.each([
   ['jo-lee-park', 'JL'],
   ['tobias', 'T'],
   ['_tobias', 'T'],
+  ['😀.maya', '😀M'],
 ])('shows %s as %s, named by the username', (name, letters) => {
   render(<Avatar name={name} />);
 

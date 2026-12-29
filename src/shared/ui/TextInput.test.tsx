@@ -26,6 +26,7 @@ it('is invalid with an error, and describes itself with the hint and the error',
   const field = screen.getByRole('textbox', { name: 'Title' });
   expect(field).toBeInvalid();
   expect(field).toHaveAccessibleDescription('Keep it short. Enter a title.');
+  expect(screen.getByText('Enter a title.').querySelector('svg')).toBeInTheDocument();
 });
 
 it('can be disabled and still shows its value', () => {
@@ -34,4 +35,17 @@ it('can be disabled and still shows its value', () => {
   const field = screen.getByRole('textbox', { name: 'Title' });
   expect(field).toBeDisabled();
   expect(field).toHaveValue('Example');
+});
+
+it('keeps its label and hint apart from those of another field', () => {
+  render(
+    <>
+      <TextInput label="Title" hint="Keep it short." />
+      <TextInput label="Place" hint="Where people should go." />
+    </>
+  );
+
+  expect(screen.getByRole('textbox', { name: 'Place' })).toHaveAccessibleDescription(
+    'Where people should go.'
+  );
 });

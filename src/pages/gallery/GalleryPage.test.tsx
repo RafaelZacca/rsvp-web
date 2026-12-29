@@ -31,6 +31,11 @@ it('has a titled section for each shared component', () => {
   ]);
 });
 
+it('repeats no id, also with several tab lists and fields', () => {
+  const ids = [...document.querySelectorAll('[id]')].map((element) => element.id);
+  expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+});
+
 it('runs the action of the button demo once, however often it is pressed', () => {
   const button = section('Button').getByRole('button', { name: 'Save example' });
   fireEvent.click(button);
