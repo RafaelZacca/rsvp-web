@@ -11,6 +11,12 @@ interface TextInputProps extends InputProps {
   error?: string;
   /** Adds "(optional)" to the label. Required fields are unmarked. */
   optional?: boolean;
+  // The component sets its own description, invalid state and name. Listed here because Omit doesn't
+  // stop attributes with a hyphen: TypeScript accepts any of those it doesn't know.
+  'aria-describedby'?: never;
+  'aria-invalid'?: never;
+  'aria-label'?: never;
+  'aria-labelledby'?: never;
 }
 
 const BASE = 'min-h-12 w-full rounded-control transition-colors';
