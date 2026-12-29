@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    environment:
+      # Where the browser sends GraphQL requests, so it must be reachable from the host.
+      API_URL: ${API_URL:?copy .env.example to .env}
+    ports:
+      # Loopback only: this is a local demo.
+      - '127.0.0.1:${WEB_PORT:?copy .env.example to .env}:8080'
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:8080/healthz']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+      start_interval: 1s
